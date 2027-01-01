@@ -22,6 +22,9 @@ import jakarta.transaction.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.example.shop.dto.OrderDetailResponse;
+import com.example.shop.dto.OrderItemResponse;
+
 
 @Service
 public class OrderService {
@@ -90,5 +93,22 @@ public class OrderService {
       ));
     }
     return result;
+  }
+
+  @Transactional
+  public OrderDetailResponse getOrderDetail(Long id){
+    Order order=orderRepo.findById(id)
+      .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"找不到訂單"));
+
+    List<OrderItemResponse> items=new ArrayList<>();
+    for(OrderItem item:orderItemRepo.findByOrderId(id)){
+      items.add(new OrderItemResponse(
+        item.getProduct().getName(),
+        item.getUnitPrice(),
+        item.getQuantity()
+      ));
+    }
+
+    return new OrderDetailResponse(order.getId(),order.getTotalAmount(),order.getStatus(),order.getCreatedAt(),items);
   }
 }
