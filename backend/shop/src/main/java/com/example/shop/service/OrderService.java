@@ -16,8 +16,12 @@ import com.example.shop.repository.MemberRepository;
 import com.example.shop.repository.OrderItemRepository;
 import com.example.shop.repository.OrderRepository;
 import com.example.shop.repository.ProductRepository;
+import com.example.shop.dto.OrderResponse;
 
 import jakarta.transaction.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class OrderService {
@@ -64,7 +68,7 @@ public class OrderService {
       orderItem.setOrder(order);
       orderItem.setProduct(product);
       orderItem.setQuantity(item.quantity());
-      orderItem.setUnitPrice(product.getStock());
+      orderItem.setUnitPrice(product.getPrice());
       
       total+=item.quantity()*product.getPrice();
       orderItemRepo.save(orderItem);
@@ -72,5 +76,19 @@ public class OrderService {
     order.setTotalAmount(total);
 
     return order;
+  }
+
+  public List<OrderResponse> getOrders(Long memberId){
+    List<OrderResponse> result=new ArrayList<>();
+
+    for(Order order:orderRepo.findByMemberIdOrderByCreatedAtDesc(memberId)){
+      result.add(new OrderResponse(
+        order.getId(),
+        order.getTotalAmount(),
+        order.getStatus(),
+        order.getCreatedAt()
+      ));
+    }
+    return result;
   }
 }
