@@ -6,7 +6,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import com.example.shop.dto.OrderResponse;
 import com.example.shop.dto.OrderDto;
 import com.example.shop.entity.Order;
 import com.example.shop.service.OrderService;
@@ -26,6 +30,11 @@ public class OrderController {
   public Order create(@RequestBody OrderDto dto) {
       
       return order.creatOrder(dto);
+  }
+
+  @GetMapping
+  public List<OrderResponse> getOrders(@RequestParam Long memberId){
+    return order.getOrders(memberId);
   }
   
 
