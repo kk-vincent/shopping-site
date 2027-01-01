@@ -14,6 +14,8 @@ import com.example.shop.dto.OrderResponse;
 import com.example.shop.dto.OrderDto;
 import com.example.shop.entity.Order;
 import com.example.shop.service.OrderService;
+import org.springframework.web.bind.annotation.PathVariable;
+import com.example.shop.dto.OrderDetailResponse;
 
 
 @RestController
@@ -37,5 +39,8 @@ public class OrderController {
     return order.getOrders(memberId);
   }
   
-
+  @GetMapping("/{id}")
+  public OrderDetailResponse getOrderDetail(@PathVariable Long id){
+    return order.getOrderDetail(id);
+  }
 }
