@@ -1,0 +1,76 @@
+package com.example.shop.service;
+
+import java.time.LocalDateTime;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.example.shop.dto.OrderDto;
+import com.example.shop.dto.OrderItemDto;
+import com.example.shop.entity.Member;
+import com.example.shop.entity.Order;
+import com.example.shop.entity.OrderItem;
+import com.example.shop.entity.Product;
+import com.example.shop.repository.MemberRepository;
+import com.example.shop.repository.OrderItemRepository;
+import com.example.shop.repository.OrderRepository;
+import com.example.shop.repository.ProductRepository;
+
+import jakarta.transaction.Transactional;
+
+@Service
+public class OrderService {
+  private final OrderRepository orderRepo;
+  private final OrderItemRepository orderItemRepo;
+  private final ProductRepository productRepo;
+  private final MemberRepository memberRepo;
+
+  public OrderService(OrderRepository orderRepo,OrderItemRepository orderItemRepo,ProductRepository productRepo,MemberRepository memberRepo){
+    this.orderRepo=orderRepo;
+    this.orderItemRepo=orderItemRepo;
+    this.productRepo=productRepo;
+    this.memberRepo=memberRepo;
+  }
+
+  @Transactional
+  public Order creatOrder(OrderDto dto){
+    Member member=memberRepo.findById(dto.memberId())
+      .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"找不到會員"));
+      
+    Order order=new Order();
+    order.setMember(member);
+    order.setStatus("CREATED");
+    order.setTotalAmount(0);
+    order.setCreatedAt(LocalDateTime.now());
+    orderRepo.save(order);
+
+    int total=0;
+
+    for(OrderItemDto item:dto.items()){
+      if(item.quantity()<1){
+        throw new IllegalArgumentException("數量必須大於0");
+      }
+
+      Product product=productRepo.findById(item.productId())
+        .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"找不到商品"));
+      
+      if(product.getStock()<item.quantity()){
+        throw new IllegalStateException("庫存不足");
+      }
+
+      product.setStock(product.getStock()-item.quantity());
+      OrderItem orderItem=new OrderItem();
+      orderItem.setOrder(order);
+      orderItem.setProduct(product);
+      orderItem.setQuantity(item.quantity());
+      orderItem.setUnitPrice(product.getStock());
+      
+      total+=item.quantity()*product.getPrice();
+      orderItemRepo.save(orderItem);
+    }
+    order.setTotalAmount(total);
+
+    return order;
+  }
+}
