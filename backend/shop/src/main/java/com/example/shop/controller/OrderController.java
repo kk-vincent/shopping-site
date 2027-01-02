@@ -31,7 +31,7 @@ public class OrderController {
   @ResponseStatus(HttpStatus.CREATED)
   public Order create(@RequestBody OrderDto dto) {
       
-      return order.creatOrder(dto);
+      return order.createOrder(dto);
   }
 
   @GetMapping
@@ -42,5 +42,10 @@ public class OrderController {
   @GetMapping("/{id}")
   public OrderDetailResponse getOrderDetail(@PathVariable Long id){
     return order.getOrderDetail(id);
+  }
+
+  @PostMapping("/{id}/cancel")
+  public void cancel(@PathVariable Long id){
+    order.cancelOrder(id);
   }
 }

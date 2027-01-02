@@ -41,9 +41,14 @@ public class OrderService {
   }
 
   @Transactional
-  public Order creatOrder(OrderDto dto){
+  public Order createOrder(OrderDto dto){
+
     Member member=memberRepo.findById(dto.memberId())
       .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"找不到會員"));
+
+    if(dto.items()==null || dto.items().isEmpty()){
+      throw new IllegalArgumentException("購物車不可為空");
+    }
       
     Order order=new Order();
     order.setMember(member);
@@ -110,5 +115,21 @@ public class OrderService {
     }
 
     return new OrderDetailResponse(order.getId(),order.getTotalAmount(),order.getStatus(),order.getCreatedAt(),items);
+  }
+
+  @Transactional
+  public void cancelOrder(Long id){
+    Order order=orderRepo.findById(id)
+      .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"找不到訂單"));
+
+    if(!"CREATED".equals(order.getStatus())){
+      throw new IllegalStateException("此訂單無法取消");
+    }
+
+    for(OrderItem item:orderItemRepo.findByOrderId(id)){
+      Product product=item.getProduct();
+      product.setStock(product.getStock()+item.getQuantity());
+    }
+    order.setStatus("CANCELLED");
   }
 }
