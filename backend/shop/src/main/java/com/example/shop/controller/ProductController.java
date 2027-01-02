@@ -11,19 +11,16 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.shop.entity.Product;
 import com.example.shop.repository.ProductRepository;
-import com.example.shop.service.OrderService;
 
 
 
 @RestController
 @RequestMapping("/api/products")
 public class ProductController {
-  private final OrderService orderService;
   private final ProductRepository productRepo;
 
-  public ProductController(ProductRepository productRepo, OrderService orderService){
+  public ProductController(ProductRepository productRepo){
     this.productRepo=productRepo;
-    this.orderService = orderService;
   }
 
   @GetMapping
@@ -32,10 +29,10 @@ public class ProductController {
   }
 
   @GetMapping("/{id}")
-  public Product getMethodName(@PathVariable Long id) {
+  public Product productById(@PathVariable Long id) {
       return productRepo.findById(id)
         .orElseThrow(()->new ResponseStatusException(
-          HttpStatus.NOT_FOUND,"找不到分類"
+          HttpStatus.NOT_FOUND,"找不到商品"
         ));
   }
   

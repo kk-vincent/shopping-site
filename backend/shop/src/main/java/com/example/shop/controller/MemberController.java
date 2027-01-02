@@ -32,10 +32,10 @@ public class MemberController {
 
 
   @GetMapping("/{id}")
-  public Member getMethodName(@PathVariable Long id) {
+  public Member memberById(@PathVariable Long id) {
       return memberRepo.findById(id)
         .orElseThrow(()->new ResponseStatusException(
-          HttpStatus.NOT_FOUND,"找不到商品"
+          HttpStatus.NOT_FOUND,"找不到會員"
         ));
   }
   
